@@ -11,26 +11,20 @@ use App\Models\Perjadin;
 use App\Supports\DateHelper;
 use App\Supports\Helpers;
 use Carbon\Carbon;
-use Filament\Actions\Action;
 use Filament\Forms;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
-use Filament\Infolists\Components\Grid;
+use Filament\Infolists\Components\Group;
+use Filament\Infolists\Components\Section;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Infolist;
 use Filament\Resources\Resource;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Number;
 use KodePandai\Indonesia\Models\City;
 use KodePandai\Indonesia\Models\Province;
-use PrintFilament\Print\Infolists\Components\PrintComponent;
 use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
-use pxlrbt\FilamentExcel\Columns\Column;
 use Torgodly\Html2Media\Tables\Actions\Html2MediaAction;
 
 class PerjadinResource extends Resource
@@ -70,9 +64,13 @@ class PerjadinResource extends Resource
                         ->default(now())
                         ->displayFormat('d/m/Y')
                         ->format('Y-m-d'),
+                    Forms\Components\Select::make('status_perjadin')
+                        ->options(StatusPerjadin::class)
+                        ->enum(StatusPerjadin::class),
                     Forms\Components\TextInput::make('tujuan_dinas')
                         ->label('Uraian Kegiatan')
                         ->required()
+                        ->columnSpanFull()
                         ->maxLength(255),
                     Forms\Components\Select::make('pegawai_id')
                         ->relationship('pegawai', 'nama_pegawai')
@@ -188,57 +186,141 @@ class PerjadinResource extends Resource
                         ->default(0)
                         ->disabled()
                         ->dehydrated(),
-                    Forms\Components\Select::make('status_perjadin')
-                        ->options(StatusPerjadin::class)
-                        ->enum(StatusPerjadin::class),
                     Forms\Components\Placeholder::make('terbilang')
                         ->columnSpanFull()
+                        ->hidden()
+                        ->dehydrated()
                         ->content(fn(callable $get) => terbilang($get('total'))),
                 ])->columns(2)
             ]);
     }
 
-//    public static function infolist(Infolist $infolist): Infolist
-//    {
-//        return $infolist->schema([
-//            \Filament\Infolists\Components\Section::make()
-//                ->schema([
-//                    TextEntry::make('no_kuitansi')
-//                        ->label(false)
-//                        ->alignRight()
-//                        ->size(TextEntry\TextEntrySize::Large)
-//                        ->weight(FontWeight::SemiBold)
-//                        ->formatStateUsing(fn(string $state): string => 'NO. ' . $state)
-//                        ->columnSpanFull(),
-//                    TextEntry::make('no_kuitansi')
-//                        ->label(false)
-//                        ->alignCenter()
-//                        ->size(TextEntry\TextEntrySize::Large)
-//                        ->weight(FontWeight::SemiBold)
-//                        ->formatStateUsing(fn(string $state): string => 'RINCIAN BIAYA PERJADIN')
-//                        ->columnSpanFull(),
-//                    TextEntry::make('no_surat_tugas')
-//                        ->label('LAMPIRAN SPPD :')
-//                        ->alignLeft()
-//                        ->size(TextEntry\TextEntrySize::Large)
-//                        ->weight(FontWeight::SemiBold)
-//                        ->columnSpanFull()
-//                        ->formatStateUsing(function (string $state, Model $record): string {
-//                            return $state . ' TAHUN ' . $record->tgl_surat_tugas->year . ' ' .
-//                                DateHelper::tanggal($record->tgl_surat_tugas->toString());
-//                        }),
-//                    Grid::make()
-//                        ->schema([
-//                            TextEntry::make('biaya_transportasi'),
-//                            TextEntry::make('biayaHarianPerjadin.dalam_kota'),
-//                            TextEntry::make('biaya_tiket'),
-//                            TextEntry::make('biaya_penginapan'),
-//                        ])
-//                        ->columns(3),
-//
-//                ])->columns(2),
-//        ]);
-//    }
+    public static function infolist(Infolist $infolist): \Filament\Infolists\Infolist
+    {
+        return $infolist->schema([
+            Group::make()->schema([
+                Section::make('Data Perjadin')
+                    ->schema([
+                        TextEntry::make('uuid_perjadin')
+                            ->label('UUID')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold),
+                        TextEntry::make('no_kuitansi')
+                            ->label('No. Kuitansi')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold),
+                        TextEntry::make('pegawai.nama_pegawai')
+                            ->label('Nama Pegawai')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold),
+                        TextEntry::make('no_surat_tugas')
+                            ->label('No. Surat Tugas')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold),
+                        TextEntry::make('tgl_surat_tugas')
+                            ->label('Tgl Surat Tugas')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold)
+                            ->date('d M Y'),
+                        TextEntry::make('start_dinas')
+                            ->label('Mulai Dinas')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold)
+                            ->date('d M Y'),
+                        TextEntry::make('end_dinas')
+                            ->label('Akhir Dinas')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold)
+                            ->date('d M Y'),
+                        TextEntry::make('tujuan_dinas')
+                            ->label('Kegiatan')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold),
+                        TextEntry::make('prov.name')
+                            ->label('Provinsi')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold),
+                        TextEntry::make('kab.name')
+                            ->label('Kabupaten/Kota')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold),
+                        TextEntry::make('tgl_pergi')
+                            ->label('Boarding Pass Pergi')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold)
+                            ->date('d M Y'),
+                        TextEntry::make('tgl_pulang')
+                            ->label('Boarding Pass Pulang')
+                            ->color('primary')
+                            ->weight(FontWeight::SemiBold)
+                            ->date('d M Y'),
+
+                    ])->columns(2),
+            ])->columnSpan(2),
+
+            Group::make()->schema([
+                Section::make('Informasi Biaya')->schema([
+                    TextEntry::make('biaya_transportasi')
+                        ->label('Biaya Transportasi')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold),
+                    TextEntry::make('biayaHarianPerjadin.dalam_kota')
+                        ->label('Biaya Dalam Kota')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold),
+                    TextEntry::make('biaya_tiket')
+                        ->label('Biaya Tiket')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold),
+                    TextEntry::make('biaya_penginapan')
+                        ->label('Biaya Penginapan')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold),
+                    TextEntry::make('biayaHarianPerjadin.dalam_kota')
+                        ->label('Biaya Harian')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold)
+                        ->badge(),
+                    TextEntry::make('jumlah_hari')
+                        ->label('Hari')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold),
+                    TextEntry::make('jumlah')
+                        ->label('Jumlah ')
+                        ->color('primary')
+                        ->numeric()
+                        ->weight(FontWeight::SemiBold),
+                    TextEntry::make('total')
+                        ->label('Total')
+                        ->color('primary')
+                        ->numeric()
+                        ->weight(FontWeight::SemiBold),
+                    TextEntry::make('kategori_biaya')
+                        ->label('Kategori Biaya')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold)
+                        ->badge(),
+                    TextEntry::make('kategori_biaya')
+                        ->label('Kategori Biaya')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold)
+                        ->badge(),
+                    TextEntry::make('status_perjadin')
+                        ->label('Status Perjadin')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold)
+                        ->badge(),
+                    TextEntry::make('terbilang')
+                        ->label('Terbilang')
+                        ->color('primary')
+                        ->weight(FontWeight::SemiBold)
+                        ->badge()
+                        ->columnSpanFull(),
+                ])->columns(2),
+            ])->columns(1),
+
+        ])->columns(3);
+    }
 
     public static function table(Table $table): Table
     {
@@ -256,7 +338,7 @@ class PerjadinResource extends Resource
                         return $record->no_surat_tugas.' TAHUN '.$record->tgl_surat_tugas->year.' '.
                             $record->tgl_surat_tugas->format('d M Y');
                     })
-                    ->toggleable(isToggledHiddenByDefault: false),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('tgl_surat_tugas')
                     ->searchable()
                     ->date('d/m/Y')
@@ -300,7 +382,7 @@ class PerjadinResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('biaya_transportasi')
                     ->label('Biaya Transportasi')
-                    ->money(currency: 'IDR',locale: 'id')
+                    ->money(currency: 'IDR', locale: 'id')
                     ->sortable()
                     ->alignCenter()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -317,13 +399,14 @@ class PerjadinResource extends Resource
                     ->alignCenter()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('jumlah_hari')
+                    ->label('Hari')
                     ->numeric()
                     ->sortable()
                     ->alignCenter()
                     ->toggleable(isToggledHiddenByDefault: false),
                 Tables\Columns\TextColumn::make('jumlah')
                     ->label('Jumlah Biaya')
-                    ->money(currency: 'IDR',locale: 'id')
+                    ->money(currency: 'IDR', locale: 'id')
                     ->sortable()
                     ->alignCenter()
                     ->toggleable(isToggledHiddenByDefault: false),
@@ -332,21 +415,11 @@ class PerjadinResource extends Resource
                     ->sortable()
                     ->alignCenter()
                     ->toggleable(isToggledHiddenByDefault: false),
-                Tables\Columns\TextColumn::make('terbilang')
-                    ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('status_perjadin')
                     ->label('Status')
                     ->alignCenter()
                     ->searchable()
-                    ->badge(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
+                    ->badge()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
@@ -356,13 +429,17 @@ class PerjadinResource extends Resource
             ])
             ->actions([
                 Tables\Actions\Action::make('cetak')
-                    ->label('Cetak Rincian Biaya')
+                    ->label('Cetak Rincian')
                     ->color('info')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->url(fn(Model $record) => route('rincian-biaya', ['id' => $record, 'm' => self::$model]))
                     ->openUrlInNewTab(),
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\ViewAction::make(),
+                    Tables\Actions\EditAction::make(),
+                    Tables\Actions\DeleteAction::make(),
+                ]),
+
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

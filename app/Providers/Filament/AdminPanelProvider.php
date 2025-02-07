@@ -49,8 +49,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugins([
                 GreeterPlugin::make()
-                    ->message('Selamat Datang,')
-                    ->name(fn() => 'Inces ' . auth()->user()->name)
+                    ->message('Selamat Datang Inces,')
+                    ->name(fn() => auth()->user()->name)
                     ->action(
                         Action::make('action')
                             ->label('Buat Laporan')

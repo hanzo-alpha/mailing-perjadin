@@ -66,6 +66,21 @@
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"npm run dev\" --names='server,queue,vite'"
+        ],
+        "cache-app": [
+            "@php artisan optimize",
+            "@php artisan icons:cache",
+            "@php artisan filament:cache-components"
+        ],
+        "clearcache-app": [
+            "@php artisan optimize:clear",
+            "@php artisan filament:clear-cached-components"
+        ],
+        "clear-jobs": [
+            "@php artisan queue:flush",
+            "@php artisan queue:clear",
+            "@php artisan queue:prune-batches",
+            "@php artisan queue:prune-failed"
         ]
     },
     "extra": {
