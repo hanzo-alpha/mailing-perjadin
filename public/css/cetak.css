@@ -1,0 +1,189 @@
+/*body {*/
+/*  width: 100%;*/
+/*  height: 100%;*/
+/*  margin: 0;*/
+/*  padding: 0;*/
+/*  background-color: #FAFAFA;*/
+/*  font: 11pt "Tahoma";*/
+/*}*/
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans',
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    text-align: left;
+    background-color: #fff;
+    font-size: 12px;
+    margin: 36pt;
+}
+
+* {
+    box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    font-size: 13px !important;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0 !important;
+    border: 0.6rem;
+}
+
+.table {
+    table-layout: fixed;
+    width: 100%;
+    margin-bottom: 0.7rem;
+    color: #212529;
+}
+
+.table.table-items td {
+    border-top: 2px solid #dee2e6;
+    border-bottom: 2px solid #dee2e6;
+    border-left: 2px solid #dee2e6;
+    border-right: 2px solid #dee2e6;
+    padding: 0.6rem;
+}
+
+.table thead th {
+    vertical-align: middle;
+    border-top: 2px solid #dee2e6;
+    border-bottom: 2px solid #dee2e6;
+    border-left: 2px solid #dee2e6;
+    border-right: 2px solid #dee2e6;
+}
+
+tr .border_bottom td {
+    border-bottom: 1px solid black;
+}
+
+
+.border-0 {
+    border: none !important;
+}
+
+.page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 10mm 20mm !important;
+    margin: 10mm auto;
+    border: 1px #D3D3D3 solid;
+    border-radius: 5px;
+    background: white;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+}
+
+@page {
+    size: A4;
+    margin: 40px 0 50px 0 !important; /* untuk menentukan ukuran marginnya */
+}
+
+table tr td, th {
+    padding: 5px 5px !important;
+    border-right: 1px solid black;
+    border-bottom: 1px solid black;
+    page-break-inside: avoid;
+    page-break-after: auto;
+    border: 1px solid black;
+    line-height: 15px;
+}
+
+p {
+    line-height: 16px;
+}
+
+thead tr th {
+    border-top: 1px solid black;
+    page-break-inside: avoid;
+    /*page-break-after: auto;*/
+}
+
+/* Mulai tampilan print */
+@media print {
+    html, body {
+        width: 210mm;
+        height: 297mm;
+        height: 99% !important;
+    }
+
+    .page {
+        margin: 0 !important;
+        padding: 0 20mm !important;
+        height: 99% !important; /* menghilangkan halaman kosong */
+        border: initial;
+        border-radius: initial;
+        width: initial;
+        min-height: initial;
+        box-shadow: initial;
+        background: initial;
+        page-break-after: always;
+    }
+
+    .btn-print {
+        display: none !important;
+    }
+
+    table tr td, th {
+        border: 1px solid black;
+        padding: 5px;
+    }
+
+    .border-less td, th {
+        padding: 3px !important;
+        border: none !important;
+        border: 1px solid white !important;
+
+    }
+
+    .tombol {
+        display: none !important;
+        margin-top: 0 !important;
+    }
+
+    .border-less td {
+        border: 1px solid white !important;
+    }
+
+    table {
+        page-break-after: auto
+    }
+
+    tr {
+        page-break-inside: avoid;
+        page-break-after: auto
+    }
+
+    td {
+        page-break-inside: avoid;
+        page-break-after: auto
+    }
+
+    thead {
+        display: table-header-group
+    }
+
+    tfoot {
+        display: table-footer-group
+    }
+
+    .border td, th {
+        padding: 3px !important;
+        border: 1px solid black;
+    !important;
+
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        line-height: 1.1;
+    }
+
+}
+
+/* selesai tampilan print */

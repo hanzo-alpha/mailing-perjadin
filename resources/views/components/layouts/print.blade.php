@@ -60,6 +60,7 @@
 
             table {
                 border-collapse: collapse;
+                table-layout: inherit;
                 border: 0.6rem;
             }
 
@@ -183,6 +184,15 @@
 
             .border-0 {
                 border: none !important;
+            }
+
+            .garis_bawah {
+                text-decoration: none;
+                padding-bottom: 1px;
+                border-bottom: 1px solid #000;
+                display: inline; /*Add this*/
+                left: 50%; /*Add this*/
+                transform: translate(-50%, 0); /*Add this*/
             }
 
             .cool-gray {

@@ -25,7 +25,6 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Jeffgreco13\FilamentBreezy\BreezyCore;
 use Orion\FilamentGreeter\GreeterPlugin;
 use Outerweb\FilamentSettings\Filament\Plugins\FilamentSettingsPlugin;
-use TomatoPHP\FilamentDocs\FilamentDocsPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -42,6 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ->defaultThemeMode(ThemeMode::Light)
             ->colors([
                 'primary' => Color::Purple,
+                'secondary' => Color::Indigo,
             ])
             ->navigationGroups([
                 'Master',
