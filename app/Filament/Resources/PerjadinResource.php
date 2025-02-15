@@ -25,13 +25,13 @@ use Illuminate\Database\Eloquent\Model;
 use KodePandai\Indonesia\Models\City;
 use KodePandai\Indonesia\Models\Province;
 use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
-use Torgodly\Html2Media\Tables\Actions\Html2MediaAction;
 
 class PerjadinResource extends Resource
 {
     protected static ?string $model = Perjadin::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-paper-airplane';
+    protected static ?string $activeNavigationIcon = 'heroicon-s-paper-airplane';
     protected static ?string $label = 'Perjadin';
     protected static ?string $pluralModelLabel = 'Perjalanan Dinas Dalam Negeri';
     protected static ?string $pluralLabel = 'Perjadin';
