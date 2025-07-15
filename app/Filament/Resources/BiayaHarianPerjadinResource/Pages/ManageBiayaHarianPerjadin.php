@@ -13,7 +13,9 @@ class ManageBiayaHarianPerjadin extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            Actions\CreateAction::make()
+                ->label('Tambah Biaya Harian')
+                ->icon('heroicon-o-plus'),
         ];
     }
 }

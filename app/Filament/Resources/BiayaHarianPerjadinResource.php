@@ -10,9 +10,6 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use KodePandai\Indonesia\Models\City;
 use KodePandai\Indonesia\Models\Province;
 
 class BiayaHarianPerjadinResource extends Resource
@@ -82,20 +79,26 @@ class BiayaHarianPerjadinResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('prov.name')
+                    ->label('Provinsi')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('satuan')
+                    ->badge()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('luar_kota')
+                    ->label('Luar Kota')
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('dalam_kota')
+                    ->label('Dalam Kota')
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('diklat')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 Tables\Columns\TextColumn::make('deskripsi')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -106,7 +109,11 @@ class BiayaHarianPerjadinResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('provinsi')
+                    ->relationship('prov', 'name')
+                    ->native(false)
+                    ->searchable()
+                    ->preload()
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
